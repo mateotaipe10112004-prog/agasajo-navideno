@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navidad para compartir</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:#fff;
+ font-family:Georgia,serif;text-align:center;
+ background:radial-gradient(ellipse at 50% 85%,#274b77 0%,#10264b 48%,#061329 100%);
+ overflow-x:hidden
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background-image:
+ radial-gradient(2px 2px at 10% 15%,#fff,transparent),
+ radial-gradient(2px 2px at 80% 25%,#f8dc9c,transparent),
+ radial-gradient(2px 2px at 40% 65%,#fff,transparent),
+ radial-gradient(3px 3px at 90% 75%,#f8dc9c,transparent),
+ radial-gradient(2px 2px at 20% 85%,#fff,transparent);
+ background-size:190px 170px;opacity:.8
+}
+main{position:relative;max-width:850px;margin:auto;padding:28px 18px}
+h1{color:#f8d98b;font-size:clamp(2rem,6vw,3.2rem);margin:16px 0}
+h2{color:#ffe4a1}
+p{line-height:1.6}
+.panel{
+ background:#ffffff12;border:1px solid #eacb8055;
+ border-radius:22px;padding:25px;margin:20px auto;
+ backdrop-filter:blur(8px);max-width:620px
+}
+input{
+ display:block;width:100%;padding:14px;margin:9px 0;
+ border-radius:10px;border:1px solid #d6bb7d;
+ background:#fff;color:#222;font-size:16px;text-align:center
+}
+button{
+ border:0;border-radius:12px;padding:13px 22px;
+ background:#d9ae54;color:#172344;font-weight:bold;
+ font-size:15px;cursor:pointer;margin:7px
+}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.stars{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:18px;margin:30px auto;max-width:540px
+}
+.star{
+ background:none;padding:8px;color:#ffdf83;
+ font-size:clamp(48px,10vw,76px);
+ text-shadow:0 0 12px #ffd66b,0 0 28px #e5a52c;
+ animation:float 2.2s ease-in-out infinite;
+}
+.star:nth-child(even){animation-delay:.8s}
+.star:disabled{visibility:hidden}
+@keyframes float{50%{transform:translateY(-9px) scale(1.06)}}
+#chosen{font-size:120px;color:#ffdc78;text-shadow:0 0 30px #ffe9a4}
+.burst{animation:burst 1.2s ease forwards}
+@keyframes burst{
+ 0%{transform:scale(1);opacity:1}
+ 55%{transform:scale(2.5);opacity:1;filter:brightness(2)}
+ 100%{transform:scale(5);opacity:0}
+}
+.product{font-size:70px;margin:15px}
+.note{color:#f8dfa5;font-style:italic}
+footer{color:#d7c28d;font-size:13px;margin:35px 0}
+@media(max-width:480px){.stars{grid-template-columns:repeat(3,1fr);gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p>✦ CAPILLA ECLESIAL SEÑOR DE LA JUSTICIA ✦</p>
+<h1>Una Navidad para compartir</h1>
+<p>Agasajo Navideño de los Niños</p>
+</header>
+
+<section id="register" class="panel">
+<h2>Bienvenidos</h2>
+<p>Vivamos juntos la alegría de compartir esta Navidad.</p>
+<input id="representante" placeholder="Nombre del representante">
+<input id="nino" placeholder="Nombre del catequizando">
+<input id="apellido" placeholder="Apellido del catequizando">
+<input id="catequista" placeholder="Nombre del catequista">
+<button onclick="enter()">Ingresar y elegir una estrella</button>
+</section>
+
+<section id="selection" class="panel hidden">
+<h2>Elige una estrella de Belén</h2>
+<p>Elige una estrella y descubre tu regalo para compartir esta Navidad.</p>
+<div class="stars" id="stars"></div>
+</section>
+
+<section id="result" class="panel hidden">
+<div id="chosen">✡</div>
+<h2 id="productName"></h2>
+<div class="product" id="productEmoji"></div>
+<p id="quantity"></p>
+<p class="note" id="phrase"></p>
+<button onclick="saveCard()">Guardar foto</button>
+<button onclick="home()">Volver al inicio</button>
+</section>
+
+<footer>✦ Que la luz de Belén ilumine nuestros corazones ✦</footer>
+</main>
+<script>
+const products=[
+["Galletas Amor","🍪","2 fundas grandes"],
+["Doritos","🥨","2 fundas grandes"],
+["Cueros","🥨","2 fundas grandes"],
+["Papas fritas","🍟","2 fundas"],
+["Quesos","🧀","Cantidad para compartir, ya picados"],
+["Salchichas","🌭","Cantidad para compartir, ya picadas"],
+["Cachitos","🥐","3 o 4 fundas grandes"],
+["Cola","🥤","2 botellas grandes de litro"],
+["Marshmallows o besitos","🍡","1 funda"],
+["Chocolates","🍫","1 funda"],
+["Chifles dulces (platanitos)","🍌","2 fundas grandes"],
+["Platos y vasos desechables","🍽️","Cantidad suficiente para todos"]
+];
+let available=products.map((_,i)=>i);
+let family=null,current=null;
+const $=id=>document.getElementById(id);
+
+function enter(){
+ const fields=["representante","nino","apellido","catequista"];
+ if(fields.some(id=>!$(id).value.trim())){
+  alert("Completa todos los campos, por favor.");return;
+ }
+ family=fields.map(id=>$(id).value.trim());
+ $("register").classList.add("hidden");
+ $("selection").classList.remove("hidden");
+ drawStars();
+}
+function drawStars(){
+ $("stars").innerHTML="";
+ available.forEach((id)=>{
+  const b=document.createElement("button");
+  b.className="star";b.innerHTML="✡";
+  b.setAttribute("aria-label","Elegir estrella");
+  b.onclick=()=>choose(id,b);
+  $("stars").appendChild(b);
+ });
+}
+function choose(id,button){
+ current=id;
+ available=available.filter(x=>x!==id);
+ $("chosen").classList.remove("burst");
+ $("chosen").textContent="✡";
+ $("selection").classList.add("hidden");
+ $("result").classList.remove("hidden");
+ const p=products[id];
+ $("productName").textContent=p[0];
+ $("productEmoji").textContent=p[1];
+ $("quantity").textContent="Cantidad: "+p[2];
+ $("phrase").textContent="Que el nacimiento de Jesús nos reúna en alegría, generosidad y fraternidad.";
+ $("chosen").classList.add("burst");
+}
+function home(){
+ $("result").classList.add("hidden");
+ $("register").classList.remove("hidden");
+ $("representante").value="";
+ $("nino").value="";
+ $("apellido").value="";
+ $("catequista").value="";
+}
+function saveCard(){
+ const content=`${$("productName").textContent}\n${$("quantity").textContent}\n\n${$("phrase").textContent}\n\nCapilla Señor de la Justicia`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100"><rect width="100%" height="100%" fill="#10264b"/><text x="450" y="130" text-anchor="middle" font-size="34" fill="#f8d98b">✦ NAVIDAD PARA COMPARTIR ✦</text><text x="450" y="300" text-anchor="middle" font-size="100" fill="#ffdc78">✡</text><text x="450" y="470" text-anchor="middle" font-size="55" fill="#fff">${$("productName").textContent}</text><text x="450" y="570" text-anchor="middle" font-size="32" fill="#f8d98b">${$("quantity").textContent}</text><foreignObject x="80" y="680" width="740" height="240"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#fff;text-align:center;font:italic 30px Georgia">${$("phrase").textContent}</div></foreignObject></svg>`;
+ const blob=new Blob([svg],{type:"image/svg+xml"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="mi-tarjeta-navidad.svg";a.click();
+ URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
